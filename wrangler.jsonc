@@ -1,0 +1,34 @@
+{
+  "name": "r2-download-stats",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-08-01",
+
+  /* Taking this route over from the plain R2 custom domain happens atomically
+     on deploy; deleting the worker instantly restores the old behavior. */
+  "routes": [
+    { "pattern": "r2.ropensci.org/*", "zone_name": "ropensci.org" }
+  ],
+
+  "r2_buckets": [
+    { "binding": "CDN_BUCKET", "bucket_name": "r-universe-cdn" }
+  ],
+
+  "analytics_engine_datasets": [
+    { "binding": "DOWNLOADS", "dataset": "r_universe_downloads" }
+  ],
+
+  "d1_databases": [
+    {
+      "binding": "STATS_DB",
+      "database_name": "r-universe-download-stats",
+      "database_id": "FILL_ME_AFTER_WRANGLER_D1_CREATE"
+    }
+  ],
+
+  /* Daily: copy per-day download counts from Analytics Engine into D1 */
+  "triggers": { "crons": ["17 2 * * *"] },
+
+  "vars": { "ACCOUNT_ID": "3fcdf4a2e34a7a2e74fc8686b68acea1" },
+
+  "observability": { "enabled": true }
+}
